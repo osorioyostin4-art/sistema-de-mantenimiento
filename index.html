@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Mantenimiento</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="contenedor">
+        <h1>Sistema de Mantenimiento</h1>
+        
+        <h3>Nueva solicitud</h3>
+        <div class="nueva-solicitud">
+            <form action="" id="formulario">
+            <div>
+                <label for="codigo">Código:</label>
+                <input type="text" id="codigo" placeholder="Ej. EQ-001">
+            </div>
+            <div>
+                <label for="nombre-equipo">Nombre del equipo:</label>
+                <input type="text" id="nombre-equipo" placeholder="Ej. PC Contabilidad">
+            </div>
+            <div>
+                <label for="tipo-equipo">Tipo de equipo:</label>
+                <select id="tipo-equipo">
+                    <option value="">Seleccione</option>
+                    <option value="computador">Computador de escritorio</option>
+                    <option value="portatil">Computador portátil</option>
+                    <option value="impresora">Impresora</option>
+                    <option value="equipo-red">Equipo de red</option>
+                    <option value="servidor">Servidor</option>
+                </select>
+            </div>
+            <div>
+                <label for="horas">Horas estimadas:</label>
+                <input type="number" id="horas" min="1" placeholder="Ej. 4">
+            </div>
+            <div>
+                <label for="nivel">Nivel de afectación:</label>
+                <select id="nivel">
+                    <option value="">Seleccione</option>
+                    <option value="1">1 - Muy bajo</option>
+                    <option value="2">2 - Bajo</option>
+                    <option value="3">3 - Medio</option>
+                    <option value="4">4 - Alto</option>
+                    <option value="5">5 - Crítico</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit"class="btn-principal">Registrar solicitud</button>
+            </div>
+            </form>
+        </div>
+
+        <hr>
+
+        <h3>Consultar solicitudes</h3>
+        <div class="consultar">
+            <select id="consulta-prioridad">
+                <option value="">Filtrar por prioridad</option>
+                <option value="bajo">Bajo</option>
+                <option value="medio">Medio</option>
+                <option value="alto">Alto</option>
+                <option value="todas">Todas</option>
+            </select>
+
+            <input id="consulta-id" type="text" placeholder="Buscar código...">
+
+            <button class="buscar">Buscar</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Equipo</th>
+                    <th>Horas</th>
+                    <th>Prioridad</th>
+                    <th>Costo</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-solicitudes">
+                
+            </tbody>
+        </table>
+
+        <h3>Equipos registrados</h3>
+        <div id="resumen"></div>
+
+        <hr>
+
+        <h3>Resumen general</h3>
+        <div class="informe">
+            <div id="informe">
+                <p>Solicitudes: <span class="morado-destacado">0</span></p>
+                <p>Prioridad alta: <span class="morado-destacado">0</span></p>
+            </div>
+            <div id="informe2">
+                <p>Horas estimadas: <span class="morado-destacado">0</span></p>
+                <p><span class="morado-destacado">Total: $0</span></p>
+            </div>
+            <div class="accion-limpiar">
+                <button id="limpiar" class="btn-peligro">Limpiar registros</button>
+            </div>
+        </div>
+    </div>
+ <script src="js/app.js"></script>
+</body>
+</html>
