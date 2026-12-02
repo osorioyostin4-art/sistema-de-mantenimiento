@@ -2,247 +2,252 @@ let solicitudes = [];
 
 const formulario = document.getElementById("formulario");
 const inputCodigo = document.getElementById("codigo");
-const inputNombre = document.getElementById("nombre-equipo");
-const selectTipo = document.getElementById("tipo-equipo");
+const inputNombreEquipo = document.getElementById("nombre-equipo");
+const selectTipoEquipo = document.getElementById("tipo-equipo");
 const inputHoras = document.getElementById("horas");
-const inputNivel = document.getElementById("nivel");
+const selectNivel = document.getElementById("nivel");
 
-const selectFiltroPrioridad = document.getElementById("consulta-prioridad");
-const inputBuscarCodigo = document.getElementById("consulta-id");
+const selectConsultaPrioridad = document.getElementById("consulta-prioridad");
+const inputConsultaId = document.getElementById("consulta-id");
 const btnBuscar = document.querySelector(".buscar");
-
 const tablaSolicitudes = document.getElementById("tabla-solicitudes");
-const divResumenEquipos = document.getElementById("resumen");
-const divInforme1 = document.getElementById("informe");
+
+const divResumen = document.getElementById("resumen");
+const divInforme = document.getElementById("informe");
 const divInforme2 = document.getElementById("informe2");
 const btnLimpiar = document.getElementById("limpiar");
 
-function obtenerTarifa(tipo) {
-    switch (tipo) {
-        case "computador":
-            return 30000;
-        case "portatil":
-            return 35000;
-        case "impresora":
-            return 25000;
-        case "equipo-red":
-            return 40000;
-        case "servidor":
-            return 60000;
-        default:
-            return 0;
-    }
+function renderizarTabla(lista) {
+  tablaSolicitudes.innerHTML = "";
+
+  if (lista.length === 0) {
+    tablaSolicitudes.innerHTML = `
+      <tr>
+        <td colspan="5">No hay solicitudes para mostrar.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  lista.forEach(function (solicitud) {
+    tablaSolicitudes.innerHTML += `
+      <tr>
+        <td>${solicitud.codigo}</td>
+        <td>${solicitud.nombreEquipo}</td>
+        <td>${solicitud.horas}</td>
+        <td>${solicitud.prioridad}</td>
+        <td>$${solicitud.costoFinal.toLocaleString("es-CO")}</td>
+      </tr>
+    `;
+  });
 }
 
-function determinarPrioridad(nivel) {
-    if (nivel === 1 || nivel === 2) {
-        return "Baja";
-    } else if (nivel === 3) {
-        return "Media";
-    } else {
-        return "Alta";
-    }
+function renderizarResumen() {
+  if (solicitudes.length === 0) {
+    divResumen.innerHTML = `<p>No hay equipos registrados.</p>`;
+    return;
+  }
+
+  const nombresSolicitudes = solicitudes.map(function (solicitud) {
+    return solicitud.nombreEquipo;
+  });
+
+  divResumen.innerHTML = `<p>${nombresSolicitudes.join(", ")}</p>`;
 }
 
-function calcularCosto(horas, tarifa, prioridad) {
-    let costoBase = horas * tarifa;
-    if (prioridad === "Alta") {
-        return costoBase * 1.15;
+function actualizarInforme() {
+  let totalSolicitudes = solicitudes.length;
+  let totalAlta = 0;
+  let totalHoras = 0;
+  let totalCosto = 0;
+
+  for (let i = 0; i < solicitudes.length; i++) {
+    if (solicitudes[i].prioridad === "alto") {
+      totalAlta++;
     }
-    return costoBase;
+    totalHoras += solicitudes[i].horas;
+    totalCosto += solicitudes[i].costoFinal;
+  }
+
+  divInforme.innerHTML = `
+    <p>Solicitudes: <span class="morado-destacado">${totalSolicitudes}</span></p>
+    <p>Prioridad alta: <span class="morado-destacado">${totalAlta}</span></p>
+  `;
+
+  divInforme2.innerHTML = `
+    <p>Horas estimadas: <span class="morado-destacado">${totalHoras}</span></p>
+    <p><span class="morado-destacado">Total: $${totalCosto.toLocaleString("es-CO")}</span></p>
+  `;
 }
 
-function formatearMoneda(valor) {
-    return "$" + valor.toLocaleString("es-CO");
-}
+formulario.addEventListener("submit", function (event) {
+  event.preventDefault();
 
-function validarDatos(codigo, nombre, tipo, horasTexto, nivelTexto) {
-    if (codigo === "" || nombre === "" || tipo === "" || horasTexto === "" || nivelTexto === "") {
-        alert("Todos los campos son obligatorios.");
-        return false;
-    }
+  let codigo = inputCodigo.value.trim();
+  let nombreEquipo = inputNombreEquipo.value.trim();
+  let tipoEquipo = selectTipoEquipo.value;
+  let horas = Number(inputHoras.value);
+  let nivel = Number(selectNivel.value);
 
-    let duplicado = solicitudes.find(function (sol) {
-        return sol.codigo === codigo;
-    });
+  if (
+    codigo === "" ||
+    nombreEquipo === "" ||
+    tipoEquipo === "" ||
+    inputHoras.value === "" ||
+    selectNivel.value === ""
+  ) {
+    alert("Todos los campos son obligatorios.");
+    return;
+  }
 
-    if (duplicado) {
-        alert("El código '" + codigo + "' ya está registrado.");
-        return false;
-    }
+  const solicitudEncontrada = solicitudes.find(function (solicitud) {
+    return solicitud.codigo.toLowerCase() === codigo.toLowerCase();
+  });
 
-    let horas = Number(horasTexto);
-    if (isNaN(horas) || horas <= 0 || !Number.isInteger(horas)) {
-        alert("Las horas estimadas deben ser un número entero mayor que cero.");
-        return false;
-    }
+  if (solicitudEncontrada) {
+    alert("El código ingresado ya existe. Por favor, ingresa uno diferente.");
+    return;
+  }
 
-    let nivel = Number(nivelTexto);
-    if (isNaN(nivel) || nivel < 1 || nivel > 5 || !Number.isInteger(nivel)) {
-        alert("El nivel de afectación debe ser un número entero entre 1 y 5.");
-        return false;
-    }
+  if (horas <= 0 || !Number.isInteger(horas)) {
+    alert("Las horas estimadas deben ser un número entero mayor a 0.");
+    return;
+  }
 
-    return true;
-}
+  let prioridad = "";
+  switch (nivel) {
+    case 1:
+    case 2:
+      prioridad = "bajo";
+      break;
+    case 3:
+      prioridad = "medio";
+      break;
+    case 4:
+    case 5:
+      prioridad = "alto";
+      break;
+    default:
+      alert("Nivel no válido.");
+      return;
+  }
 
-function mostrarTabla(lista) {
-    tablaSolicitudes.innerHTML = "";
+  let costoBase = 0;
+  switch (tipoEquipo) {
+    case "computador":
+      costoBase = horas * 30000;
+      break;
+    case "portatil":
+      costoBase = horas * 35000;
+      break;
+    case "impresora":
+      costoBase = horas * 25000;
+      break;
+    case "equipo-red":
+      costoBase = horas * 40000;
+      break;
+    case "servidor":
+      costoBase = horas * 60000;
+      break;
+    default:
+      alert("Tipo de equipo no válido.");
+      return;
+  }
 
-    if (lista.length === 0) {
-        let filaVacia = document.createElement("tr");
-        filaVacia.innerHTML = '<td colspan="5">No hay solicitudes para mostrar.</td>';
-        tablaSolicitudes.appendChild(filaVacia);
-        return;
-    }
+  let costoFinal = 0;
+  switch (prioridad) {
+    case "bajo":
+    case "medio":
+      costoFinal = costoBase;
+      break;
+    case "alto":
+      costoFinal = costoBase * 1.15;
+      break;
+  }
 
-    for (let i = 0; i < lista.length; i++) {
-        let sol = lista[i];
-        let fila = document.createElement("tr");
+  const nuevaSolicitud = {
+    codigo: codigo,
+    nombreEquipo: nombreEquipo,
+    tipoDeEquipo: tipoEquipo,
+    horas: horas,
+    nivel: nivel,
+    prioridad: prioridad,
+    costoFinal: costoFinal
+  };
 
-        fila.innerHTML =
-            "<td>" + sol.codigo + "</td>" +
-            "<td>" + sol.nombre + " (" + sol.tipoTexto + ")</td>" +
-            "<td>" + sol.horas + "</td>" +
-            "<td><strong>" + sol.prioridad + "</strong></td>" +
-            "<td>" + formatearMoneda(sol.costo) + "</td>";
+  solicitudes.push(nuevaSolicitud);
 
-        tablaSolicitudes.appendChild(fila);
-    }
-}
+  formulario.reset();
+  selectConsultaPrioridad.value = "todas";
 
-function actualizarEquiposRegistrados() {
-    if (solicitudes.length === 0) {
-        divResumenEquipos.textContent = "No hay equipos registrados.";
-        return;
-    }
+  renderizarTabla(solicitudes);
+  renderizarResumen();
+  actualizarInforme();
+});
 
-    let nombres = solicitudes.map(function (sol) {
-        return sol.nombre;
-    });
+btnBuscar.addEventListener("click", function () {
+  const prioridadSeleccionada = selectConsultaPrioridad.value;
+  const codigoBuscado = inputConsultaId.value.trim().toLowerCase();
 
-    divResumenEquipos.textContent = nombres.join(", ");
-}
+  if (codigoBuscado !== "") {
+    const encontrada = solicitudes.find(function (solicitud) {
+      const coincideCodigo = solicitud.codigo.toLowerCase() === codigoBuscado;
+      const coincidePrioridad =
+        prioridadSeleccionada === "" ||
+        prioridadSeleccionada === "todas" ||
+        solicitud.prioridad === prioridadSeleccionada;
 
-function actualizarResumenGeneral() {
-    let totalSolicitudes = solicitudes.length;
-    let prioridadAlta = 0;
-    let totalHoras = 0;
-    let costoTotal = 0;
-
-    for (let i = 0; i < solicitudes.length; i++) {
-        let actual = solicitudes[i];
-
-        if (actual.prioridad === "Alta") {
-            prioridadAlta++;
-        }
-        totalHoras += actual.horas;
-        costoTotal += actual.costo;
-    }
-
-    divInforme1.innerHTML =
-        '<p>Solicitudes: <span class="morado-destacado">' + totalSolicitudes + '</span></p>' +
-        '<p>Prioridad alta: <span class="morado-destacado">' + prioridadAlta + '</span></p>';
-
-    divInforme2.innerHTML =
-        '<p>Horas estimadas: <span class="morado-destacado">' + totalHoras + '</span></p>' +
-        '<p><span class="morado-destacado">Total: ' + formatearMoneda(costoTotal) + '</span></p>';
-}
-
-function registrarSolicitud(event) {
-    event.preventDefault();
-
-    let codigo = inputCodigo.value.trim().toUpperCase();
-    let nombre = inputNombre.value.trim();
-    let tipo = selectTipo.value;
-    let horasTexto = inputHoras.value.trim();
-    let nivelTexto = inputNivel.value.trim();
-
-    if (!validarDatos(codigo, nombre, tipo, horasTexto, nivelTexto)) {
-        return;
-    }
-
-    let horas = Number(horasTexto);
-    let nivel = Number(nivelTexto);
-    let tarifa = obtenerTarifa(tipo);
-    let prioridad = determinarPrioridad(nivel);
-    let costo = calcularCosto(horas, tarifa, prioridad);
-    let tipoTexto = selectTipo.options[selectTipo.selectedIndex].text;
-
-    let nuevaSolicitud = {
-        codigo: codigo,
-        nombre: nombre,
-        tipo: tipo,
-        tipoTexto: tipoTexto,
-        horas: horas,
-        nivel: nivel,
-        prioridad: prioridad,
-        costo: costo
-    };
-
-    solicitudes.push(nuevaSolicitud);
-
-    formulario.reset();
-    selectFiltroPrioridad.value = "todas";
-
-    mostrarTabla(solicitudes);
-    actualizarEquiposRegistrados();
-    actualizarResumenGeneral();
-}
-
-function filtrarSolicitudes() {
-    let filtro = selectFiltroPrioridad.value;
-
-    if (filtro === "" || filtro === "todas") {
-        mostrarTabla(solicitudes);
-        return;
-    }
-
-    let filtradas = solicitudes.filter(function (sol) {
-        return sol.prioridad.toLowerCase() === filtro.toLowerCase();
-    });
-
-    mostrarTabla(filtradas);
-}
-
-function buscarSolicitud() {
-    let codigoBuscado = inputBuscarCodigo.value.trim().toUpperCase();
-
-    if (codigoBuscado === "") {
-        alert("Escribe un código para buscar.");
-        return;
-    }
-
-    let encontrada = solicitudes.find(function (sol) {
-        return sol.codigo === codigoBuscado;
+      return coincideCodigo && coincidePrioridad;
     });
 
     if (encontrada) {
-        mostrarTabla([encontrada]);
+      renderizarTabla([encontrada]);
     } else {
-        alert("No se encontró ninguna solicitud con el código '" + codigoBuscado + "'.");
-        mostrarTabla([]);
+      alert("No se encontró ninguna solicitud con ese código.");
+      renderizarTabla([]);
     }
-}
+    return;
+  }
 
-function limpiarRegistros() {
-    solicitudes = [];
-    formulario.reset();
-    inputBuscarCodigo.value = "";
-    selectFiltroPrioridad.value = "todas";
+  const filtradas = solicitudes.filter(function (solicitud) {
+    return (
+      prioridadSeleccionada === "" ||
+      prioridadSeleccionada === "todas" ||
+      solicitud.prioridad === prioridadSeleccionada
+    );
+  });
 
-    mostrarTabla(solicitudes);
-    actualizarEquiposRegistrados();
-    actualizarResumenGeneral();
-}
+  renderizarTabla(filtradas);
+});
 
-formulario.addEventListener("submit", registrarSolicitud);
-selectFiltroPrioridad.addEventListener("change", filtrarSolicitudes);
-btnBuscar.addEventListener("click", buscarSolicitud);
-btnLimpiar.addEventListener("click", limpiarRegistros);
+selectConsultaPrioridad.addEventListener("change", function () {
+  const prioridadSeleccionada = selectConsultaPrioridad.value;
 
-mostrarTabla(solicitudes);
-actualizarEquiposRegistrados();
+  const filtradas = solicitudes.filter(function (solicitud) {
+    return (
+      prioridadSeleccionada === "" ||
+      prioridadSeleccionada === "todas" ||
+      solicitud.prioridad === prioridadSeleccionada
+    );
+  });
+
+  renderizarTabla(filtradas);
+});
+
+btnLimpiar.addEventListener("click", function () {
+  solicitudes = [];
+  formulario.reset();
+  inputConsultaId.value = "";
+  selectConsultaPrioridad.value = "todas";
+
+  renderizarTabla(solicitudes);
+  renderizarResumen();
+  actualizarInforme();
+});
+
+renderizarTabla(solicitudes);
+renderizarResumen();
+actualizarInforme();
 
  
 
