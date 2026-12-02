@@ -1,11 +1,11 @@
 let solicitudes = [];
 
-const inputCodigo = document.getElementById("codiwcgo");
+const formulario = document.getElementById("formulario");
+const inputCodigo = document.getElementById("codigo");
 const inputNombre = document.getElementById("nombre-equipo");
 const selectTipo = document.getElementById("tipo-equipo");
 const inputHoras = document.getElementById("horas");
 const inputNivel = document.getElementById("nivel");
-const btnRegistrar = document.getElementById("registrar");
 
 const selectFiltroPrioridad = document.getElementById("consulta-prioridad");
 const inputBuscarCodigo = document.getElementById("consulta-id");
@@ -36,17 +36,17 @@ function obtenerTarifa(tipo) {
 
 function determinarPrioridad(nivel) {
     if (nivel === 1 || nivel === 2) {
-        return "Bajo";
+        return "Baja";
     } else if (nivel === 3) {
-        return "Medio";
+        return "Media";
     } else {
-        return "Alto";
+        return "Alta";
     }
 }
 
 function calcularCosto(horas, tarifa, prioridad) {
     let costoBase = horas * tarifa;
-    if (prioridad === "Alto") {
+    if (prioridad === "Alta") {
         return costoBase * 1.15;
     }
     return costoBase;
@@ -62,7 +62,6 @@ function validarDatos(codigo, nombre, tipo, horasTexto, nivelTexto) {
         return false;
     }
 
-  
     let duplicado = solicitudes.find(function (sol) {
         return sol.codigo === codigo;
     });
@@ -134,7 +133,7 @@ function actualizarResumenGeneral() {
     for (let i = 0; i < solicitudes.length; i++) {
         let actual = solicitudes[i];
 
-        if (actual.prioridad === "Alto") {
+        if (actual.prioridad === "Alta") {
             prioridadAlta++;
         }
         totalHoras += actual.horas;
@@ -150,7 +149,9 @@ function actualizarResumenGeneral() {
         '<p><span class="morado-destacado">Total: ' + formatearMoneda(costoTotal) + '</span></p>';
 }
 
-function registrarSolicitud() {
+function registrarSolicitud(event) {
+    event.preventDefault();
+
     let codigo = inputCodigo.value.trim().toUpperCase();
     let nombre = inputNombre.value.trim();
     let tipo = selectTipo.value;
@@ -181,11 +182,7 @@ function registrarSolicitud() {
 
     solicitudes.push(nuevaSolicitud);
 
-    inputCodigo.value = "";
-    inputNombre.value = "";
-    selectTipo.value = "";
-    inputHoras.value = "";
-    inputNivel.value = "";
+    formulario.reset();
     selectFiltroPrioridad.value = "todas";
 
     mostrarTabla(solicitudes);
@@ -230,20 +227,16 @@ function buscarSolicitud() {
 
 function limpiarRegistros() {
     solicitudes = [];
-    inputCodigo.value = "";
-    inputNombre.value = "";
-    selectTipo.value = "";
-    inputHoras.value = "";
-    inputNivel.value = "";
+    formulario.reset();
     inputBuscarCodigo.value = "";
-    selectFiltroPrioridad.value = "";
+    selectFiltroPrioridad.value = "todas";
 
     mostrarTabla(solicitudes);
     actualizarEquiposRegistrados();
     actualizarResumenGeneral();
 }
 
-btnRegistrar.addEventListener("click", registrarSolicitud);
+formulario.addEventListener("submit", registrarSolicitud);
 selectFiltroPrioridad.addEventListener("change", filtrarSolicitudes);
 btnBuscar.addEventListener("click", buscarSolicitud);
 btnLimpiar.addEventListener("click", limpiarRegistros);
