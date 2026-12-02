@@ -109,7 +109,7 @@ formulario.addEventListener("submit", function (event) {
     return;
   }
 
-  if (horas <= 0 || !Number.isInteger(horas)) {
+  if (horas <= 0) {
     alert("Las horas estimadas deben ser un número entero mayor a 0.");
     return;
   }
